@@ -1,0 +1,21 @@
+{
+  "game": "ruleta-trago",
+  "lang": "es",
+  "target": 60,
+  "items": [
+    { "id": "rt-01", "level": "mixto", "cat": "castigo", "kind": "bad", "text": "Bebe 1 trago" },
+    { "id": "rt-02", "level": "mixto", "cat": "castigo", "kind": "bad", "text": "Bebe 2 tragos" },
+    { "id": "rt-03", "level": "mixto", "cat": "reparto", "kind": "good", "text": "Reparte 2 tragos" },
+    { "id": "rt-04", "level": "mixto", "cat": "reparto", "kind": "good", "text": "Reparte 3 tragos" },
+    { "id": "rt-05", "level": "mixto", "cat": "grupo", "kind": "all", "text": "Todos beben" },
+    { "id": "rt-06", "level": "mixto", "cat": "grupo", "kind": "all", "text": "Nadie bebe" },
+    { "id": "rt-07", "level": "mixto", "cat": "agua", "kind": "good", "text": "Bebe agua" },
+    { "id": "rt-08", "level": "mixto", "cat": "reparto", "kind": "good", "text": "Elige a alguien que beba" },
+    { "id": "rt-09", "level": "mixto", "cat": "grupo", "kind": "all", "text": "Brindis obligatorio" },
+    { "id": "rt-10", "level": "mixto", "cat": "castigo", "kind": "bad", "text": "Pierdes tu próximo turno" },
+    { "id": "rt-11", "level": "mixto", "cat": "castigo", "kind": "bad", "text": "Bebe el de tu derecha" },
+    { "id": "rt-12", "level": "mixto", "cat": "castigo", "kind": "bad", "text": "Bebe el de tu izquierda" },
+    { "id": "rt-13", "level": "mixto", "cat": "reto", "kind": "bad", "text": "Reto o bebe" },
+    { "id": "rt-14", "level": "mixto", "cat": "grupo", "kind": "all", "text": "Categoría: di tres; quien falle bebe" }
+  ]
+}

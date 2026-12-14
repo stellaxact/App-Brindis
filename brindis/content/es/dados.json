@@ -1,0 +1,23 @@
+{
+  "game": "dados",
+  "lang": "es",
+  "target": 100,
+  "items": [
+    { "id": "d-001", "level": "mixto", "cat": "quieto", "kind": "still", "seconds": 10, "text": "Mantén el móvil completamente quieto" },
+    { "id": "d-002", "level": "mixto", "cat": "sacudir", "kind": "shake", "count": 20, "text": "Sacude el móvil veinte veces" },
+    { "id": "d-003", "level": "mixto", "cat": "toques", "kind": "tap", "count": 15, "text": "Toca la pantalla quince veces con un dedo" },
+    { "id": "d-004", "level": "mixto", "cat": "quieto", "kind": "still", "seconds": 8, "text": "Sujeta el móvil quieto mientras te hacen cosquillas" },
+    { "id": "d-005", "level": "mixto", "cat": "sacudir", "kind": "shake", "count": 10, "text": "Sacude el móvil con la mano no dominante" },
+    { "id": "d-006", "level": "mixto", "cat": "toques", "kind": "tap", "count": 20, "text": "Toca la pantalla veinte veces lo más rápido que puedas" },
+    { "id": "d-007", "level": "mixto", "cat": "quieto", "kind": "still", "seconds": 15, "text": "Mantén el móvil quieto con los ojos cerrados" },
+    { "id": "d-008", "level": "mixto", "cat": "toques", "kind": "tap", "count": 8, "text": "Toca la pantalla con la nariz ocho veces" },
+    { "id": "d-009", "level": "mixto", "cat": "sacudir", "kind": "shake", "count": 30, "text": "Sacude el móvil treinta veces sentado" },
+    { "id": "d-010", "level": "mixto", "cat": "quieto", "kind": "still", "seconds": 12, "text": "Mantén el móvil plano y quieto sobre la palma" },
+    { "id": "d-011", "level": "mixto", "cat": "toques", "kind": "tap", "count": 12, "text": "Haz doce toques alternando dos dedos" },
+    { "id": "d-012", "level": "mixto", "cat": "sacudir", "kind": "shake", "count": 15, "text": "Sacude el móvil como si fuera una coctelera" },
+    { "id": "d-013", "level": "mixto", "cat": "quieto", "kind": "still", "seconds": 10, "text": "Mantén el móvil quieto mientras el grupo cuenta" },
+    { "id": "d-014", "level": "mixto", "cat": "toques", "kind": "tap", "count": 10, "text": "Toca diez veces con el dedo meñique" },
+    { "id": "d-015", "level": "mixto", "cat": "sacudir", "kind": "shake", "count": 25, "text": "Sacude el móvil de pie y sin mover los pies" },
+    { "id": "d-016", "level": "mixto", "cat": "quieto", "kind": "still", "seconds": 20, "text": "Mantén el móvil quieto durante veinte segundos" }
+  ]
+}
