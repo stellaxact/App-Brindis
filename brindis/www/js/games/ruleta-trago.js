@@ -38,7 +38,7 @@
     rules: [
       'Pulsa girar y espera a que la ruleta se detenga.',
       'Cumple lo que indique la casilla.',
-      'Si sale "todos", beben todos a la vez.',
+      'Si sale "todos", todos cumplen la casilla a la vez.',
       'Si no quieres beber, usa agua o cumple un reto.',
       'La ruleta es azar puro: puede repetir casilla.'
     ],

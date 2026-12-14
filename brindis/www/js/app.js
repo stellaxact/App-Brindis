@@ -148,7 +148,7 @@
       return '<button class="game-card" data-game="' + g.id + '" style="--accent:' + g.accent + '">' +
         '<span class="emoji">' + g.emoji + '</span>' +
         '<span class="name">' + ui.esc(g.name) + '</span>' +
-        '<span class="tag">' + ui.esc(g.tagline) + '</span>' +
+        '<span class="tag">' + ui.esc(typeof g.tagline === 'function' ? g.tagline() : g.tagline) + '</span>' +
         '<span class="pips"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>' +
       '</button>';
     }).join('');
@@ -336,7 +336,7 @@
     }).join('');
 
     const s = ui.render(
-      top(meta.name, { kicker: meta.tagline }) +
+      top(meta.name, { kicker: (typeof meta.tagline === 'function' ? meta.tagline() : meta.tagline) }) +
       '<div class="grow stack">' +
         '<div class="card">' +
           '<div class="spread"><div><p class="eyebrow">Jugadores</p>' +
@@ -384,11 +384,13 @@
     });
 
     s.querySelector('#rules').addEventListener('click', function () {
+      const desc = typeof meta.description === 'function' ? meta.description() : (meta.description || (typeof meta.tagline === 'function' ? meta.tagline() : meta.tagline));
+      const rules = typeof meta.rules === 'function' ? meta.rules() : (meta.rules || []);
       ui.info({
         title: meta.name,
-        html: '<p style="margin-bottom:10px">' + ui.esc(meta.description || meta.tagline) + '</p>' +
+        html: '<p style="margin-bottom:10px">' + ui.esc(desc) + '</p>' +
           '<p style="margin-bottom:8px"><b>Jugadores:</b> ' + meta.min + ' a ' + meta.max + '</p>' +
-          '<ul style="margin:0;padding-left:18px">' + (meta.rules || []).map(function (r) { return '<li style="margin-bottom:6px">' + ui.esc(r) + '</li>'; }).join('') + '</ul>' +
+          '<ul style="margin:0;padding-left:18px">' + rules.map(function (r) { return '<li style="margin-bottom:6px">' + ui.esc(r) + '</li>'; }).join('') + '</ul>' +
           '<p style="margin-top:12px">Alternativa sin alcohol disponible en Ajustes.</p>'
       });
     });

@@ -9,7 +9,7 @@
     id: 'nunca',
     name: 'Yo nunca',
     emoji: '🙊',
-    tagline: 'Quien lo haya hecho, bebe',
+    tagline: function () { return 'Quien lo haya hecho, ' + B.drinkWord(); },
     accent: '#ffb547',
     min: 2,
     max: 20,

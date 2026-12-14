@@ -41,7 +41,7 @@
     rules: [
       'Pulsa girar: la ruleta elige un nombre.',
       'Después sale una consigna para esa persona.',
-      'Se cumple o se bebe, sin negociar con la ruleta.',
+      'Se cumple o se aplica el castigo elegido en Ajustes, sin negociar con la ruleta.',
       'En la siguiente tirada puede volver a salir cualquiera.',
       'Con más de 18 jugadores la ruleta no muestra nombres, pero el resultado sí.'
     ],

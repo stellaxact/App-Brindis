@@ -105,7 +105,7 @@
             subtitle: 'Si pasas, ' + B.drinkWord() + '.',
             options: [
               { label: 'Verdad', hint: 'Responde con sinceridad', value: 'verdad' },
-              { label: 'Reto', hint: 'Cumple el reto o bebe', value: 'reto' }
+              { label: 'Reto', hint: 'Cumple el reto o ' + B.drinkWord(), value: 'reto' }
             ]
           });
           if (!host.alive()) return;

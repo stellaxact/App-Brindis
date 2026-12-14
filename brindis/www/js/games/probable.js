@@ -9,7 +9,7 @@
     id: 'probable',
     name: '¿Quién es más probable?',
     emoji: '🤔',
-    tagline: 'Voto secreto, el más votado bebe',
+    tagline: function () { return 'Voto secreto, el m?s votado ' + B.drinkWord(); },
     accent: '#7b6bff',
     min: 3,
     max: 12,
