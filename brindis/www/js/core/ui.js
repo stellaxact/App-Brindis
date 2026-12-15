@@ -32,11 +32,60 @@
     B.store.countRound(gameId);
   };
 
+  // longitud de la palabra más larga: el CSS reduce la letra para que no se parta
+  ui.fit = function (text) {
+    const longest = Math.max.apply(null, String(text).split(/\s+/).map(function (w) { return w.length; }));
+    return ' style="--n:' + longest + '"';
+  };
+
+  /* ---------- Hojas modales ---------- */
+
+  const sheets = [];
+
+  // con una hoja abierta los relojes de la partida se detienen
+  ui.paused = function () { return sheets.length > 0; };
+
+  ui.dismissSheet = function () {
+    if (!sheets.length) return false;
+    sheets[sheets.length - 1].dismiss();
+    return true;
+  };
+
+  function openSheet(inner, onDismiss) {
+    const before = document.activeElement;
+    const wrap = document.createElement('div');
+    wrap.className = 'overlay';
+    wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" tabindex="-1">' + inner + '</div>';
+    const sheet = { el: wrap, dismiss: onDismiss };
+    sheet.close = function () {
+      const i = sheets.indexOf(sheet);
+      if (i === -1) return;
+      sheets.splice(i, 1);
+      wrap.remove();
+      if (!sheets.length) app().inert = false;
+      if (before && before.isConnected) before.focus({ preventScroll: true });
+    };
+    sheets.push(sheet);
+    app().inert = true;
+    document.body.appendChild(wrap);
+    const box = wrap.firstElementChild;
+    box.setAttribute('aria-label', wrap.querySelector('h3').textContent);
+    box.focus({ preventScroll: true });
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) onDismiss(); });
+    return sheet;
+  }
+
   /* ---------- Render ---------- */
 
   ui.render = function (html) {
     const host = app();
     host.innerHTML = '<section class="screen">' + html + '</section>';
+    // toda carta de juego lleva arriba el dibujo del juego, salvo las que ya muestran otra cosa
+    const game = document.documentElement.getAttribute('data-playing');
+    const card = game && host.querySelector('.reveal');
+    if (card && !card.querySelector('.reveal-art, .playing-card, .forbidden') && !host.querySelector('.pass-name')) {
+      card.insertAdjacentHTML('afterbegin', '<div class="reveal-art">' + B.art(game) + '</div>');
+    }
     window.scrollTo(0, 0);
     return host.firstElementChild;
   };
@@ -45,7 +94,7 @@
     opts = opts || {};
     return '' +
       '<header class="top">' +
-        '<button class="icon-btn" data-exit aria-label="Salir de la partida">‹</button>' +
+        '<button class="icon-btn" data-exit aria-label="Salir de la partida">' + B.icon('back') + '</button>' +
         '<div class="top-titles">' +
           '<p class="top-kicker">' + ui.esc(opts.kicker || 'En partida') + '</p>' +
           '<h1 class="top-title">' + ui.esc(title) + '</h1>' +
@@ -122,14 +171,20 @@
 
   /* ---------- Herramientas de frase ---------- */
 
+  function favLabel(on) {
+    return B.icon('star', on) + (on ? 'Favorita' : 'Guardar');
+  }
+
+  function repLabel(on) {
+    return on ? B.icon('undo') + 'Descartada, deshacer' : 'No mostrar más';
+  }
+
   ui.tools = function (item) {
     if (!item || !item.id) return '';
     return '' +
-      '<div class="actions-row" style="padding-top:0;margin-top:14px">' +
-        '<button class="btn btn-ghost btn-sm" data-tool="fav" aria-label="Guardar en favoritas">' +
-          (B.store.isFavorite(item.id) ? '★ Favorita' : '☆ Favorita') +
-        '</button>' +
-        '<button class="btn btn-ghost btn-sm" data-tool="report" aria-label="Reportar frase">Reportar</button>' +
+      '<div class="tools">' +
+        '<button class="link-btn" data-tool="fav" aria-pressed="' + B.store.isFavorite(item.id) + '">' + favLabel(B.store.isFavorite(item.id)) + '</button>' +
+        '<button class="link-btn" data-tool="report">' + repLabel(B.store.isReported(item.id)) + '</button>' +
       '</div>';
   };
 
@@ -137,20 +192,35 @@
     if (!item) return;
     const fav = root.querySelector('[data-tool="fav"]');
     const rep = root.querySelector('[data-tool="report"]');
+    let wasFav = false;
+    function paint() {
+      const on = B.store.isFavorite(item.id);
+      fav.innerHTML = favLabel(on);
+      fav.setAttribute('aria-pressed', String(on));
+      rep.innerHTML = repLabel(B.store.isReported(item.id));
+    }
     if (fav) {
       fav.addEventListener('click', function () {
         const added = B.store.toggleFavorite(item.id);
-        fav.textContent = added ? '★ Favorita' : '☆ Favorita';
+        paint();
         ui.sfx('ok');
         ui.toast(added ? 'Guardada en favoritas' : 'Quitada de favoritas');
       });
     }
     if (rep) {
       rep.addEventListener('click', function () {
-        B.store.report(item.id);
-        rep.textContent = 'Reportada';
-        rep.disabled = true;
-        ui.toast('Gracias, no volverá a salir');
+        if (B.store.isReported(item.id)) {
+          B.store.unreport(item.id);
+          // si estaba guardada antes de descartarla, lo vuelve a estar
+          if (wasFav) B.store.toggleFavorite(item.id);
+          ui.toast('Volverá a salir');
+        } else {
+          wasFav = B.store.isFavorite(item.id);
+          B.store.report(item.id);
+          ui.toast('No volverá a salir');
+        }
+        ui.sfx('tap');
+        paint();
       });
     }
   };
@@ -162,21 +232,59 @@
     return new Promise(function (resolve) {
       const s = ui.render(
         ui.gameTop(opts.title || 'Turno', { kicker: opts.kicker }) +
-        '<div class="stage grow">' +
-          '<p class="eyebrow">' + ui.esc(opts.eyebrow || 'Pasa el móvil a') + '</p>' +
-          '<h2 class="pass-name">' + ui.esc(name) + '</h2>' +
+        '<div class="stage stage-center grow">' +
+          '<div class="pass-art">' + B.art(document.documentElement.getAttribute('data-playing')) + '</div>' +
+          '<p class="eyebrow" data-eyebrow>' + ui.esc(opts.eyebrow || 'Pasa el móvil a') + '</p>' +
+          '<h2 class="pass-name"' + ui.fit(name) + '>' + ui.esc(name) + '</h2>' +
           '<p class="hint">' + ui.esc(opts.hint || 'Que nadie más mire la pantalla.') + '</p>' +
         '</div>' +
         '<div class="actions">' +
           '<button class="btn btn-primary btn-wide" data-ok>' + ui.esc(opts.action || 'Estoy listo') + '</button>' +
         '</div>'
       );
-      s.querySelector('[data-ok]').addEventListener('click', function () {
+      const ok = s.querySelector('[data-ok]');
+      ok.addEventListener('click', function () {
         ui.sfx('tap');
-        resolve();
+        if (!opts.countdown) { resolve(); return; }
+        ok.disabled = true;
+        ok.style.visibility = 'hidden';
+        s.querySelector('[data-eyebrow]').textContent = opts.countdownText || 'Prepárate';
+        countdown(s.querySelector('.pass-art'), opts.countdown, resolve);
       });
     });
   };
+
+  /* Cuenta atrás (3, 2, 1, 0) dentro de un aro que se vacía. Se detiene con una hoja abierta. */
+  function countdown(host, seconds, done) {
+    let left = seconds;
+    host.className = 'count';
+    host.innerHTML =
+      '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="count-ring" cx="60" cy="60" r="54" pathLength="100"/></svg>' +
+      '<b role="timer" aria-live="assertive"></b>';
+    const num = host.querySelector('b');
+    const ring = host.querySelector('.count-ring');
+    function show() {
+      num.textContent = left;
+      // se reinicia la animación del número en cada segundo
+      num.classList.remove('pop');
+      void num.offsetWidth;
+      num.classList.add('pop');
+      ring.style.strokeDashoffset = 100 * (1 - Math.max(0, left - 1) / seconds);
+      ui.sfx(left ? 'tick' : 'ok');
+      ui.haptic(left ? 'light' : 'medium');
+    }
+    show();
+    const id = setInterval(function () {
+      if (!host.isConnected) { clearInterval(id); return; }
+      if (ui.paused()) return;
+      left -= 1;
+      show();
+      if (left > 0) return;
+      clearInterval(id);
+      // el 0 se ve un instante antes de enseñar la carta
+      setTimeout(function () { if (host.isConnected) done(); }, 450);
+    }, 1000);
+  }
 
   ui.card = function (opts) {
     opts = opts || {};
@@ -190,10 +298,11 @@
         ui.gameTop(opts.title || '', { kicker: opts.kicker }) +
         '<div class="stage grow">' +
           (opts.eyebrow ? '<p class="eyebrow">' + ui.esc(opts.eyebrow) + '</p>' : '') +
-          '<div class="reveal ' + (opts.tone ? 'tone-' + opts.tone : '') + '">' +
+          (opts.flip ? '<div class="flip"><div class="flip-back" aria-hidden="true">' + B.art(document.documentElement.getAttribute('data-playing')) + '</div>' : '') +
+          '<div class="reveal">' +
             (opts.html || '<p class="reveal-text">' + ui.esc(opts.text) + '</p>') +
             sub +
-          '</div>' +
+          '</div>' + (opts.flip ? '</div>' : '') +
           (opts.note ? '<p class="note">' + ui.esc(opts.note) + '</p>' : '') +
           ui.tools(opts.item) +
         '</div>' +
@@ -209,10 +318,15 @@
         if (done) return;
         done = true;
         if (timer) clearInterval(timer);
-        resolve(value || 'next');
+        const flip = s.querySelector('.flip');
+        if (!flip) { resolve(value || 'next'); return; }
+        // la carta se tapa antes de pasar el móvil
+        flip.classList.add('closing');
+        setTimeout(function () { resolve(value || 'next'); }, 380);
       }
       function tick() {
-        if (!countEl) return;
+        if (!countEl || ui.paused()) return;
+        if (!countEl.isConnected) { clearInterval(timer); return; }
         left -= 1;
         countEl.textContent = 'Se oculta en ' + Math.max(0, left) + ' s';
         if (left <= 0) finish();
@@ -240,10 +354,11 @@
 
       const s = ui.render(
         ui.gameTop(opts.title || '', { kicker: opts.kicker }) +
-        '<div class="grow" style="display:flex;flex-direction:column;justify-content:center">' +
-          (opts.eyebrow ? '<p class="eyebrow" style="margin-bottom:8px">' + ui.esc(opts.eyebrow) + '</p>' : '') +
-          (opts.question ? '<h2 class="display" style="margin-bottom:18px">' + ui.esc(opts.question) + '</h2>' : '') +
-          (opts.subtitle ? '<p class="hint" style="margin-bottom:18px">' + ui.esc(opts.subtitle) + '</p>' : '') +
+        '<div class="stage grow">' +
+          '<div class="ask-art">' + B.art(document.documentElement.getAttribute('data-playing')) + '</div>' +
+          (opts.eyebrow ? '<p class="eyebrow">' + ui.esc(opts.eyebrow) + '</p>' : '') +
+          (opts.question ? '<h2 class="display">' + ui.esc(opts.question) + '</h2>' : '') +
+          (opts.subtitle ? '<p class="hint">' + ui.esc(opts.subtitle) + '</p>' : '') +
           '<div class="' + (opts.stack ? 'list' : 'opt-grid') + '">' + buttons + '</div>' +
         '</div>'
       );
@@ -270,11 +385,12 @@
 
       const s = ui.render(
         ui.gameTop(opts.title || 'Voto secreto', { kicker: opts.kicker }) +
-        '<div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:14px">' +
+        '<div class="stage grow">' +
+          '<div class="ask-art">' + B.art(document.documentElement.getAttribute('data-playing')) + '</div>' +
           (opts.eyebrow ? '<p class="eyebrow">' + ui.esc(opts.eyebrow) + '</p>' : '') +
-          (opts.question ? '<h2 class="display" style="font-size:clamp(1.5rem,6.4vw,2rem)">' + ui.esc(opts.question) + '</h2>' : '') +
+          (opts.question ? '<h2 class="display ballot-q">' + ui.esc(opts.question) + '</h2>' : '') +
           '<p class="note">Toque secreto: nadie más debe mirar.</p>' +
-          '<div class="vote-grid">' + grid + '</div>' +
+          '<div class="vote-grid' + (opts.candidates.length < 3 ? ' few' : '') + '">' + grid + '</div>' +
         '</div>' +
         (opts.allowSkip ? '<div class="actions"><button class="btn btn-ghost btn-wide" data-skip>Me abstengo</button></div>' : '')
       );
@@ -294,25 +410,44 @@
   /* Confirmación en hoja inferior. */
   ui.confirm = function (opts) {
     return new Promise(function (resolve) {
-      const wrap = document.createElement('div');
-      wrap.className = 'overlay';
-      wrap.innerHTML =
-        '<div class="sheet" role="dialog" aria-modal="true">' +
-          '<h3>' + ui.esc(opts.title || '¿Seguro?') + '</h3>' +
-          (opts.body ? '<p>' + ui.esc(opts.body) + '</p>' : '') +
-          '<div class="actions">' +
-            '<button class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + ' btn-wide" data-yes>' + ui.esc(opts.ok || 'Sí') + '</button>' +
-            '<button class="btn btn-ghost btn-wide" data-no>' + ui.esc(opts.cancel || 'Cancelar') + '</button>' +
-          '</div>' +
-        '</div>';
-      document.body.appendChild(wrap);
-      function close(val) {
-        wrap.remove();
-        resolve(val);
-      }
-      wrap.querySelector('[data-yes]').addEventListener('click', function () { close(true); });
-      wrap.querySelector('[data-no]').addEventListener('click', function () { close(false); });
-      wrap.addEventListener('click', function (e) { if (e.target === wrap) close(false); });
+      const sheet = openSheet(
+        '<h3>' + ui.esc(opts.title || '¿Seguro?') + '</h3>' +
+        (opts.body ? '<p>' + ui.esc(opts.body) + '</p>' : '') +
+        '<div class="actions">' +
+          '<button class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + ' btn-wide" data-yes>' + ui.esc(opts.ok || 'Sí') + '</button>' +
+          '<button class="btn btn-ghost btn-wide" data-no>' + ui.esc(opts.cancel || 'Cancelar') + '</button>' +
+        '</div>',
+        function () { close(false); }
+      );
+      function close(val) { sheet.close(); resolve(val); }
+      sheet.el.querySelector('[data-yes]').addEventListener('click', function () { close(true); });
+      sheet.el.querySelector('[data-no]').addEventListener('click', function () { close(false); });
+    });
+  };
+
+  /* Anuncio simulado para probar en el navegador. Devuelve true si se espera hasta el final. */
+  ui.fakeAd = function (n, total) {
+    return new Promise(function (resolve) {
+      let left = 5;
+      const sheet = openSheet(
+        '<h3>Anuncio de prueba ' + n + ' de ' + total + '</h3>' +
+        '<p>En el móvil aquí se abre un vídeo de verdad.</p>' +
+        '<p class="timer" data-left>' + left + 's</p>' +
+        '<div class="actions">' +
+          '<button class="btn btn-primary btn-wide" data-yes disabled>Continuar</button>' +
+          '<button class="btn btn-ghost btn-wide" data-no>Cerrar sin premio</button>' +
+        '</div>',
+        function () { close(false); }
+      );
+      const yes = sheet.el.querySelector('[data-yes]');
+      const id = setInterval(function () {
+        left -= 1;
+        sheet.el.querySelector('[data-left]').textContent = left > 0 ? left + 's' : 'Listo';
+        if (left <= 0) { clearInterval(id); yes.disabled = false; }
+      }, 1000);
+      function close(val) { clearInterval(id); sheet.close(); resolve(val); }
+      yes.addEventListener('click', function () { close(true); });
+      sheet.el.querySelector('[data-no]').addEventListener('click', function () { close(false); });
     });
   };
 
@@ -332,7 +467,7 @@
     }
     paint();
     const id = setInterval(function () {
-      if (stopped) return;
+      if (stopped || ui.paused()) return;
       // si la pantalla ya no está (el jugador salió), el temporizador se apaga solo
       if (node && node.isConnected === false) {
         stopped = true;
@@ -360,17 +495,21 @@
     return new Promise(function (resolve) {
       const labels = opts.labels || [];
       const n = labels.length;
-      const colors = ['#7b6bff', '#ff4f8b', '#ffb547', '#3fe0b0', '#5a8dff', '#ff7d5c', '#c06bff', '#4fd6d6'];
+      const colors = [['#fff1d6', '#2a1a10'], ['#c22c46', '#ffffff'], ['#f7a92f', '#2a1a10'], ['#14523a', '#ffffff']];
+      // la última casilla no debe repetir el color de la primera, que tiene al lado
+      const colorOf = function (i) {
+        return colors[i === n - 1 && n > 1 && i % colors.length === 0 ? 2 : i % colors.length];
+      };
       let rotation = 0;
       let spinning = false;
       let finished = false;
 
       const s = ui.render(
         ui.gameTop(opts.title || 'Ruleta', { kicker: opts.kicker || 'Gira y verás' }) +
-        '<div class="stage grow">' +
+        '<div class="stage grow stage-center">' +
           (opts.subtitle ? '<p class="hint">' + ui.esc(opts.subtitle) + '</p>' : '') +
           '<div class="wheel-wrap"><div class="wheel-pointer"></div><canvas data-canvas></canvas></div>' +
-          '<p class="note" data-result>' + ui.esc(opts.hint || 'Pulsa girar y deja que decida el azar.') + '</p>' +
+          '<p class="wheel-result" data-result>' + ui.esc(opts.hint || 'Pulsa girar y deja que decida el azar.') + '</p>' +
         '</div>' +
         '<div class="actions">' +
           '<button class="btn btn-primary btn-wide" data-spin>' + ui.esc(opts.action || 'Girar') + '</button>' +
@@ -400,10 +539,10 @@
           ctx.moveTo(cx, cy);
           ctx.arc(cx, cy, r, a0, a1);
           ctx.closePath();
-          ctx.fillStyle = colors[i % colors.length];
+          ctx.fillStyle = colorOf(i)[0];
           ctx.fill();
-          ctx.strokeStyle = 'rgba(0,0,0,.18)';
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#5a2f05';
+          ctx.lineWidth = 1.5;
           ctx.stroke();
 
           if (n <= 18) {
@@ -411,8 +550,8 @@
             ctx.translate(cx, cy);
             ctx.rotate(a0 + seg / 2);
             ctx.textAlign = 'right';
-            ctx.fillStyle = 'rgba(15,8,30,.82)';
-            ctx.font = '700 ' + Math.max(10, Math.min(15, size / 26)) + 'px system-ui, sans-serif';
+            ctx.fillStyle = colorOf(i)[1];
+            ctx.font = '600 ' + Math.max(10, Math.min(15, size / 26)) + 'px Figtree, sans-serif';
             let label = String(labels[i]);
             if (label.length > 14) label = label.slice(0, 13) + '…';
             ctx.fillText(label, r - 12, 5);
@@ -421,9 +560,9 @@
         }
         ctx.beginPath();
         ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2);
-        ctx.fillStyle = '#120d20';
+        ctx.fillStyle = '#f0b133';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.18)';
+        ctx.strokeStyle = '#8a4d08';
         ctx.stroke();
       }
 
@@ -435,17 +574,15 @@
         ui.sfx('win');
         ui.haptic('heavy');
         resultEl.textContent = label;
-        resultEl.style.color = 'var(--amber)';
-        resultEl.style.fontWeight = '800';
-        resolve(label);
+        // un respiro para que el grupo vea dónde paró
+        setTimeout(function () { resolve(label); }, 1100);
       }
 
       function spin() {
         if (spinning) return;
         spinning = true;
         resultEl.textContent = 'Girando…';
-        resultEl.style.color = '';
-        resultEl.style.fontWeight = '';
+        spinBtn.disabled = true;
         ui.sfx('tap');
         ui.haptic('medium');
 
@@ -508,6 +645,7 @@
       const s = ui.render(
         ui.gameTop(opts.title || 'Fin de la ronda', { kicker: opts.kicker }) +
         '<div class="stage grow">' +
+          '<div class="end-art' + (opts.artMotion ? ' ' + opts.artMotion : '') + '">' + B.art(document.documentElement.getAttribute('data-playing')) + '</div>' +
           (opts.eyebrow ? '<p class="eyebrow">' + ui.esc(opts.eyebrow) + '</p>' : '') +
           (opts.headline ? '<h2 class="display">' + ui.esc(opts.headline) + '</h2>' : '') +
           (opts.html || '') +
@@ -528,91 +666,38 @@
   ui.ask = function (opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
-      const wrap = document.createElement('div');
-      wrap.className = 'overlay';
-      wrap.innerHTML =
-        '<div class="sheet" role="dialog" aria-modal="true">' +
-          '<h3>' + ui.esc(opts.title || 'Escribe un nombre') + '</h3>' +
-          (opts.body ? '<p style="margin-bottom:12px">' + ui.esc(opts.body) + '</p>' : '') +
-          '<input class="input" data-ask value="' + ui.esc(opts.value || '') + '" maxlength="' + (opts.maxlength || 40) + '" placeholder="' + ui.esc(opts.placeholder || '') + '">' +
-          '<div class="actions">' +
-            '<button class="btn btn-primary btn-wide" data-yes>' + ui.esc(opts.ok || 'Guardar') + '</button>' +
-            '<button class="btn btn-ghost btn-wide" data-no>Cancelar</button>' +
-          '</div>' +
-        '</div>';
-      document.body.appendChild(wrap);
-      const input = wrap.querySelector('[data-ask]');
+      const sheet = openSheet(
+        '<h3>' + ui.esc(opts.title || 'Escribe un nombre') + '</h3>' +
+        (opts.body ? '<p>' + ui.esc(opts.body) + '</p>' : '') +
+        '<input class="input mt" data-ask aria-label="' + ui.esc(opts.title || 'Nombre') + '" value="' + ui.esc(opts.value || '') + '" maxlength="' + (opts.maxlength || 30) + '" placeholder="' + ui.esc(opts.placeholder || '') + '">' +
+        '<div class="actions">' +
+          '<button class="btn btn-primary btn-wide" data-yes>' + ui.esc(opts.ok || 'Guardar') + '</button>' +
+          '<button class="btn btn-ghost btn-wide" data-no>Cancelar</button>' +
+        '</div>',
+        function () { close(null); }
+      );
+      function close(val) { sheet.close(); resolve(val); }
+      const input = sheet.el.querySelector('[data-ask]');
       setTimeout(function () { input.focus(); }, 60);
-      function close(val) { wrap.remove(); resolve(val); }
-      wrap.querySelector('[data-yes]').addEventListener('click', function () { close(input.value.trim() || null); });
-      wrap.querySelector('[data-no]').addEventListener('click', function () { close(null); });
+      sheet.el.querySelector('[data-yes]').addEventListener('click', function () { close(input.value.trim() || null); });
+      sheet.el.querySelector('[data-no]').addEventListener('click', function () { close(null); });
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); close(input.value.trim() || null); }
       });
-      wrap.addEventListener('click', function (e) { if (e.target === wrap) close(null); });
     });
   };
 
   ui.info = function (opts) {
     return new Promise(function (resolve) {
-      const wrap = document.createElement('div');
-      wrap.className = 'overlay';
-      wrap.innerHTML =
-        '<div class="sheet" role="dialog" aria-modal="true" style="max-height:82dvh;overflow:auto">' +
-          '<h3>' + ui.esc(opts.title || 'Cómo se juega') + '</h3>' +
-          '<div class="muted small" style="line-height:1.55">' + (opts.html || '') + '</div>' +
-          '<div class="actions"><button class="btn btn-primary btn-wide" data-close>Entendido</button></div>' +
-        '</div>';
-      document.body.appendChild(wrap);
-      function close() { wrap.remove(); resolve(); }
-      wrap.querySelector('[data-close]').addEventListener('click', close);
-      wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+      const sheet = openSheet(
+        '<h3>' + ui.esc(opts.title || 'Cómo se juega') + '</h3>' +
+        '<div class="sheet-body">' + (opts.html || '') + '</div>' +
+        '<div class="actions"><button class="btn btn-primary btn-wide" data-close>Entendido</button></div>',
+        close
+      );
+      function close() { sheet.close(); resolve(); }
+      sheet.el.querySelector('[data-close]').addEventListener('click', close);
     });
   };
 
-  /* Editor de listas (reglas de cartas, casillas de ruleta). */
-  ui.editor = function (opts) {
-    return new Promise(function (resolve) {
-      const fields = opts.fields || [];
-      const rows = fields.map(function (f, i) {
-        return '<div class="field" style="margin-bottom:10px">' +
-          '<label>' + ui.esc(f.label) + '</label>' +
-          '<input class="input" data-field="' + i + '" value="' + ui.esc(f.value || '') + '" placeholder="' + ui.esc(f.placeholder || '') + '">' +
-        '</div>';
-      }).join('');
-
-      const wrap = document.createElement('div');
-      wrap.className = 'overlay';
-      wrap.innerHTML =
-        '<div class="sheet" role="dialog" aria-modal="true" style="max-height:86dvh;overflow:auto">' +
-          '<h3>' + ui.esc(opts.title || 'Editar') + '</h3>' +
-          (opts.body ? '<p style="margin-bottom:14px">' + ui.esc(opts.body) + '</p>' : '') +
-          rows +
-          '<div class="actions">' +
-            '<button class="btn btn-primary btn-wide" data-save>Guardar</button>' +
-            '<button class="btn btn-ghost btn-wide" data-cancel>Cancelar</button>' +
-          '</div>' +
-        '</div>';
-      document.body.appendChild(wrap);
-
-      function close(val) { wrap.remove(); resolve(val); }
-      wrap.querySelector('[data-save]').addEventListener('click', function () {
-        const out = {};
-        fields.forEach(function (f, i) {
-          out[f.key] = wrap.querySelector('[data-field="' + i + '"]').value.trim();
-        });
-        close(out);
-      });
-      wrap.querySelector('[data-cancel]').addEventListener('click', function () { close(null); });
-      wrap.addEventListener('click', function (e) { if (e.target === wrap) close(null); });
-    });
-  };
-
-  ui.big = function (text) {
-    return '<p class="reveal-text">' + ui.esc(text) + '</p>';
-  };
-
-  ui.pill = function (text) {
-    return '<span class="counter-pill">' + ui.esc(text) + '</span>';
-  };
 })();

@@ -32,9 +32,7 @@
   B.games.mentiroso = {
     id: 'mentiroso',
     name: 'Mentiroso',
-    emoji: '🤥',
     tagline: 'Una frase sobre ti: ¿verdad o mentira?',
-    accent: '#3fe0b0',
     min: 3,
     max: 12,
     description: 'Sale una afirmación sobre un jugador. Esa persona marca en secreto si es verdad y el resto vota si se la cree. Si aciertan, bebe; si no, bebéis vosotros.',
@@ -106,7 +104,7 @@
 
         const again = await ui.endRound({
           title: 'Resultado',
-          kicker: 'Mentiroso · ronda ' + round,
+          kicker: 'Mentiroso, ronda ' + round,
           headline: headline,
           html:
             '<p class="hint" style="margin-top:6px">«' + ui.esc(item.text) + '»</p>' +

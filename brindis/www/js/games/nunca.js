@@ -8,9 +8,7 @@
   B.games.nunca = {
     id: 'nunca',
     name: 'Yo nunca',
-    emoji: '🙊',
     tagline: function () { return 'Quien lo haya hecho, ' + B.drinkWord(); },
-    accent: '#ffb547',
     min: 2,
     max: 20,
     levels: ['suave', 'picante', 'extremo'],
@@ -46,7 +44,6 @@
           title: 'Yo nunca',
           kicker: 'Ronda ' + round,
           text: item.text,
-          tone: 'pink',
           item: item,
           note: 'Quien lo haya hecho, ' + B.drinkWord() + '. Si no quieres contar nada, pasa.',
           action: 'Siguiente frase',

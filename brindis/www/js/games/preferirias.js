@@ -8,9 +8,7 @@
   B.games.preferirias = {
     id: 'preferirias',
     name: 'Preferirías',
-    emoji: '🤷',
     tagline: 'Elige A o B y que decida la minoría',
-    accent: '#3fe0b0',
     min: 2,
     max: 20,
     description: 'Salen dos opciones imposibles. Todos votan en secreto y la minoría bebe. Si hay empate, no se salva nadie.',
@@ -18,7 +16,7 @@
       'Se leen las dos opciones en voz alta.',
       'El móvil pasa de uno en uno para votar en secreto.',
       'La opción menos votada bebe.',
-      'Si hay empate, beben todos.',
+      'Si hay empate, beben todos. Si todos eligen lo mismo, no bebe nadie.',
       'No hay respuestas correctas: solo decisiones difíciles.'
     ],
     play: async function (host) {
@@ -71,9 +69,15 @@
 
         let headline;
         let body;
-        if (votes.a === votes.b) {
+        if (!votes.a && !votes.b) {
+          headline = 'Nadie votó';
+          body = 'Se salva todo el mundo esta vez.';
+        } else if (!votes.a || !votes.b) {
+          headline = 'Todos de acuerdo';
+          body = 'No hay minoría: esta vez os libráis.';
+        } else if (votes.a === votes.b) {
           headline = 'Empate';
-          body = 'Nadie se salva con este grupo: todos ' + B.drinkWordPlural() + '.';
+          body = 'Aquí no se salva nadie: todos ' + B.drinkWordPlural() + '.';
         } else if (votes.a < votes.b) {
           headline = 'Minoría: ' + a;
           body = 'Quienes eligieron «' + a + '» ' + B.drinkWordPlural() + '.';
@@ -84,7 +88,7 @@
 
         const again = await ui.endRound({
           title: 'Resultado',
-          kicker: 'Preferirías · ' + round,
+          kicker: 'Preferirías, ronda ' + round,
           headline: headline,
           html: '<div class="list" style="width:100%;margin-top:8px">' +
             '<div class="result-row"><span class="rname">' + ui.esc(a) + '</span><span class="bar"><i style="width:' + Math.round((votes.a / Math.max(1, host.players.length)) * 100) + '%"></i></span><span class="rcount">' + votes.a + '</span></div>' +

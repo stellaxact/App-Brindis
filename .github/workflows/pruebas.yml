@@ -1,0 +1,45 @@
+# Ejecuta las pruebas de Brindis en cada subida y en cada pull request.
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # permite lanzarlas a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+
+# si subes otra vez antes de que acaben, se cancelan las anteriores
+concurrency:
+  group: pruebas-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: brindis
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: brindis/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar el código y el contenido
+        run: npm run check
+
+      - name: Comprobar que el contenido generado está al día
+        run: |
+          npm run content
+          git diff --exit-code -- www/data || { echo "::error::Has cambiado content/ sin regenerar. Ejecuta: npm run content"; exit 1; }
+
+      - name: Pruebas
+        run: npm test

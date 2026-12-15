@@ -11,9 +11,9 @@
         ui.gameTop('Le toca a…', { kicker: 'Ruleta de jugadores' }) +
         '<div class="stage grow">' +
           '<p class="eyebrow">Tirada ' + round + '</p>' +
-          '<h2 class="pass-name">' + ui.esc(playerName) + '</h2>' +
-          '<div class="reveal tone-amber" style="width:100%">' +
-            '<p class="reveal-text" style="font-size:1.3rem">' + ui.esc(item.text) + '</p>' +
+          '<h2 class="pass-name"' + ui.fit(playerName) + '>' + ui.esc(playerName) + '</h2>' +
+          '<div class="reveal">' +
+            '<p class="reveal-text reveal-sub">' + ui.esc(item.text) + '</p>' +
           '</div>' +
           '<p class="note">Si no lo cumple, ' + B.drinkWord() + '. El grupo decide si vale.</p>' +
           ui.tools(item) +
@@ -32,9 +32,7 @@
   B.games['ruleta-jugadores'] = {
     id: 'ruleta-jugadores',
     name: 'Ruleta de jugadores',
-    emoji: '🎯',
     tagline: 'La ruleta elige a quién le toca',
-    accent: '#c06bff',
     min: 2,
     max: 30,
     description: 'La ruleta señala a un jugador al azar y le asigna una consigna: beber, repartir, hablar o hacer el ridículo un rato.',
@@ -42,7 +40,7 @@
       'Pulsa girar: la ruleta elige un nombre.',
       'Después sale una consigna para esa persona.',
       'Se cumple o se aplica el castigo elegido en Ajustes, sin negociar con la ruleta.',
-      'En la siguiente tirada puede volver a salir cualquiera.',
+      'Nadie repite hasta que hayan salido todos.',
       'Con más de 18 jugadores la ruleta no muestra nombres, pero el resultado sí.'
     ],
     play: async function (host) {
