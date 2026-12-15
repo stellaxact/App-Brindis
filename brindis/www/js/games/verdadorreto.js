@@ -57,9 +57,7 @@
   B.games.verdadorreto = {
     id: 'verdadorreto',
     name: 'Verdad o reto',
-    emoji: '🎭',
     tagline: 'Elige verdad o reto, sin escapatoria',
-    accent: '#ff7d5c',
     min: 2,
     max: 20,
     levels: ['suave', 'picante', 'extremo'],
@@ -125,14 +123,13 @@
           name: name,
           title: isTruth ? 'Verdad' : 'Reto',
           kindLabel: isTruth ? 'Responde con sinceridad' : 'Cumple el reto',
-          tone: isTruth ? 'mint' : 'pink',
           text: item.text,
           note: isTruth
             ? 'Si no quieres responder, ' + B.drinkWord() + '.'
             : 'Si no lo cumples, ' + B.drinkWord() + '.',
           seconds: Number(host.config.timer) || 0,
           item: item,
-          action: 'Hecho · Siguiente turno'
+          action: 'Siguiente turno'
         });
 
         if (!host.alive()) return;

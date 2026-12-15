@@ -21,6 +21,7 @@
       const s = ui.render(
         ui.gameTop('Debate', { kicker: 'Impostor' }) +
         '<div class="stage grow">' +
+          '<div class="end-art">' + B.art('impostor') + '</div>' +
           '<p class="eyebrow">Hablad por turnos</p>' +
           '<h2 class="display">¿Quién es el impostor?</h2>' +
           '<p class="hint">Cada uno dice una palabra relacionada con la vuestra. Sin repetir.</p>' +
@@ -66,9 +67,7 @@
   B.games.impostor = {
     id: 'impostor',
     name: 'Impostor',
-    emoji: '🕵️',
     tagline: 'Todos tienen la palabra menos uno',
-    accent: '#ff4f8b',
     min: 3,
     max: 12,
     categories: true,
@@ -87,7 +86,7 @@
     ],
     play: async function (host) {
       const players = ui.shuffle(host.players);
-      const cats = store.categories('impostor');
+      const cats = store.categories('impostor').filter(function (c) { return store.pool('impostor', { cat: c }).length > 0; });
       const cat = host.config.cat && cats.indexOf(host.config.cat) !== -1
         ? host.config.cat
         : cats[Math.floor(Math.random() * cats.length)];
@@ -95,7 +94,7 @@
       const pool = store.pool('impostor', { cat: cat });
       if (!pool.length) { noContent(); return; }
 
-      const wordItem = pool[Math.floor(Math.random() * pool.length)];
+      const wordItem = store.pick('impostor', { cat: cat }).item;
       let decoy = null;
       if (host.config.hard) {
         const others = pool.filter(function (i) { return i.id !== wordItem.id; });
@@ -115,25 +114,28 @@
         await ui.pass(name, {
           title: 'Impostor',
           eyebrow: 'Pasa el móvil a',
-          hint: 'Solo tú puedes ver la pantalla.'
+          hint: 'Solo tú puedes ver la pantalla.',
+          countdown: 3,
+          countdownText: 'Que nadie más mire'
         });
         if (!host.alive()) return;
 
         const html = isImp
-          ? '<p class="eyebrow">Eres el impostor</p>' +
-            '<p class="reveal-big">🕵️</p>' +
+          // misma composición que la carta normal: de lejos no se distingue quién es
+          ? '<p class="eyebrow">Eres el</p>' +
+            '<p class="reveal-big"' + ui.fit('Impostor') + '>Impostor</p>' +
             '<p class="reveal-soft">' +
               (decoy
                 ? 'Tu palabra es <b>' + ui.esc(decoy) + '</b>. Haz como si fuera la buena.'
                 : 'No conoces la palabra. Escucha, improvisa y disimula.') +
             '</p>'
           : '<p class="eyebrow">' + ui.esc(cat) + '</p>' +
-            '<p class="reveal-big">' + ui.esc(wordItem.text) + '</p>';
+            '<p class="reveal-big"' + ui.fit(wordItem.text) + '>' + ui.esc(wordItem.text) + '</p>';
 
         const res = await ui.card({
           title: 'Impostor',
           item: wordItem,
-          tone: isImp ? 'pink' : 'amber',
+          flip: true,
           html: html,
           seconds: 10,
           action: 'Ocultar y pasar',
@@ -180,18 +182,18 @@
       let votedOut = null;
 
       if (!top.length) {
-        headline = 'Nadie votó: ganan los impostores';
-        body = impostors.join(', ') + ' se salvan; los demás ' + B.drinkWordPlural() + '.';
+        headline = impostors.length > 1 ? 'Nadie votó: ganan los impostores' : 'Nadie votó: gana el impostor';
+        body = impostors.join(' y ') + (impostors.length > 1 ? ' se salvan' : ' se salva') + '; los demás ' + B.drinkWordPlural() + '.';
       } else if (top.length > 1) {
         headline = 'Empate: nadie sale';
-        body = impostors.join(', ') + ' se salvan; los demás ' + B.drinkWordPlural() + '.';
+        body = impostors.join(' y ') + (impostors.length > 1 ? ' se salvan' : ' se salva') + '; los demás ' + B.drinkWordPlural() + '.';
       } else {
         votedOut = top[0];
         caught = impostors.indexOf(votedOut) !== -1;
         headline = caught ? '¡Descubristeis al impostor!' : 'Os equivocasteis';
         body = caught
           ? 'Era ' + impostors.join(' y ') + '. ' + votedOut + ' ' + B.drinkWord() + '.'
-          : votedOut + ' no era el impostor. Se salvan ' + impostors.join(', ') + '; los demás ' + B.drinkWordPlural() + '.';
+          : votedOut + ' no era el impostor. ' + (impostors.length > 1 ? 'Se salvan ' : 'Se salva ') + impostors.join(' y ') + '; los demás ' + B.drinkWordPlural() + '.';
       }
 
       if (caught && votedOut) {
@@ -220,12 +222,13 @@
 
       const again = await ui.endRound({
         title: 'Resultado',
-        kicker: 'Impostor · ' + cat,
+        kicker: 'Impostor: ' + cat,
+        artMotion: 'unmask',
         headline: headline,
         html: '<p class="hint" style="margin-top:6px">' + ui.esc(body) + '</p>' +
           (top.length === 1 ? tally : '') +
           '<p class="note" style="margin-top:10px">Palabra: <b>' + ui.esc(wordItem.text) + '</b>' +
-          (caught && votedOut ? ' · Impostor: <b>' + ui.esc(votedOut) + '</b>' : '') + '</p>',
+          (caught && votedOut ? '<br>Impostor: <b>' + ui.esc(votedOut) + '</b>' : '') + '</p>',
         again: 'Otra ronda',
         end: 'Terminar y ver resumen'
       });

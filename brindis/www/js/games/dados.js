@@ -58,8 +58,8 @@
         name,
         'Toca la pantalla',
         '<p class="eyebrow">Toca ' + target + ' veces</p>' +
-        '<div class="big-number" id="count">0<span style="font-size:.4em;color:var(--muted)">/' + target + '</span></div>' +
-        '<button class="btn btn-pink btn-wide" data-tap style="min-height:120px;font-size:1.5rem;margin-top:10px">¡Toca aquí!</button>' +
+        '<div class="big-number" id="count">0<span class="of">/' + target + '</span></div>' +
+        '<button class="btn btn-primary btn-wide btn-huge" data-tap>Toca aquí</button>' +
         '<p class="timer" id="clock">' + TIME_LIMIT + 's</p>' +
         '<div class="progress" style="width:100%"><i id="bar" style="width:100%"></i></div>' +
         '<p class="note">' + ui.esc(item.text) + '</p>' +
@@ -87,7 +87,7 @@
         if (done) return;
         count += 1;
         ui.haptic('light');
-        countEl.innerHTML = count + '<span style="font-size:.4em;color:var(--muted)">/' + target + '</span>';
+        countEl.innerHTML = count + '<span class="of">/' + target + '</span>';
         if (count >= target) {
           ui.sfx('ok');
           finish(true, 'done');
@@ -108,8 +108,8 @@
         name,
         'Sacude el móvil',
         '<p class="eyebrow">Sacude ' + target + ' veces</p>' +
-        '<div class="bomb hot" id="bomb">📳</div>' +
-        '<div class="big-number" id="count">0<span style="font-size:.4em;color:var(--muted)">/' + target + '</span></div>' +
+        '<div class="prop hot">' + B.art('dados') + '</div>' +
+        '<div class="big-number" id="count">0<span class="of">/' + target + '</span></div>' +
         '<p class="timer" id="clock">' + TIME_LIMIT + 's</p>' +
         '<div class="progress" style="width:100%"><i id="bar" style="width:100%"></i></div>' +
         '<p class="note">' + ui.esc(item.text) + '</p>' +
@@ -141,7 +141,7 @@
         if (done) return;
         count += n;
         ui.haptic('medium');
-        countEl.innerHTML = count + '<span style="font-size:.4em;color:var(--muted)">/' + target + '</span>';
+        countEl.innerHTML = count + '<span class="of">/' + target + '</span>';
         if (count >= target) {
           ui.sfx('ok');
           finish(true, 'done');
@@ -182,7 +182,7 @@
         name,
         'Mantén el móvil quieto',
         '<p class="eyebrow">Quieto ' + seconds + ' segundos</p>' +
-        '<div class="bomb" id="bomb" style="animation:none">🤫</div>' +
+        '<div class="prop">' + B.art('dados') + '</div>' +
         '<p class="timer" id="clock">' + seconds + 's</p>' +
         '<div class="progress" style="width:100%"><i id="bar" style="width:100%"></i></div>' +
         '<p class="note">' + ui.esc(item.text) + '</p>' +
@@ -240,9 +240,7 @@
   B.games.dados = {
     id: 'dados',
     name: 'Dados de acción',
-    emoji: '🎲',
     tagline: 'Retos físicos con el móvil',
-    accent: '#ff7d5c',
     min: 2,
     max: 20,
     description: 'Retos con el propio móvil: mantenerlo quieto, sacudirlo o tocar la pantalla a toda velocidad. Nada peligroso, todo absurdo.',
@@ -276,13 +274,14 @@
         round += 1;
         host.save({ round: round, player: name });
 
-        if (item.kind === 'shake' || item.kind === 'still') {
-          const ready = await ui.pass(name, {
-            title: 'Dados de acción',
-            eyebrow: 'Pasa el móvil a',
-            hint: 'El reto necesita el sensor de movimiento. Mantén el móvil en la mano.'
-          });
-          if (!host.alive()) return;
+        const needsSensor = item.kind !== 'tap';
+        await ui.pass(name, {
+          title: 'Dados de acción',
+          eyebrow: 'Pasa el móvil a',
+          hint: (needsSensor ? 'Mantén el móvil en la mano. ' : 'Prepara un dedo. ') + 'El reloj empieza al pulsar.'
+        });
+        if (!host.alive()) return;
+        if (needsSensor) {
           await ensureMotion();
           if (!host.alive()) return;
         }
@@ -306,7 +305,7 @@
 
         const again = await ui.endRound({
           title: 'Resultado',
-          kicker: 'Dados de acción · ronda ' + round,
+          kicker: 'Dados de acción, ronda ' + round,
           headline: headline,
           html: '<p class="hint" style="margin-top:6px">' + ui.esc(name) + ': «' + ui.esc(item.text) + '»</p>',
           body: result.ok

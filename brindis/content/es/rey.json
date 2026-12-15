@@ -3,18 +3,18 @@
   "lang": "es",
   "target": 13,
   "items": [
-    { "id": "r-01", "level": "mixto", "cat": "carta", "card": "A", "rank": 1, "text": "Agua: todos dan un sorbo a lo que tengan" },
-    { "id": "r-02", "level": "mixto", "cat": "carta", "card": "2", "rank": 2, "text": "Tú: eliges a alguien para que beba" },
-    { "id": "r-03", "level": "mixto", "cat": "carta", "card": "3", "rank": 3, "text": "Yo: bebes tú" },
-    { "id": "r-04", "level": "mixto", "cat": "carta", "card": "4", "rank": 4, "text": "Suelo: el último en tocar el suelo bebe" },
+    { "id": "r-01", "level": "mixto", "cat": "carta", "card": "A", "rank": 1, "text": "Agua: todos dan un sorbo a lo que tengan", "agua": "Agua: todos dan un sorbo de agua", "reto": "Agua: todos se quedan callados diez segundos" },
+    { "id": "r-02", "level": "mixto", "cat": "carta", "card": "2", "rank": 2, "text": "Tú: eliges a alguien para que beba", "agua": "Tú: eliges a alguien para que beba agua", "reto": "Tú: eliges a alguien para que cumpla un reto" },
+    { "id": "r-03", "level": "mixto", "cat": "carta", "card": "3", "rank": 3, "text": "Yo: bebes tú", "agua": "Yo: bebes agua tú", "reto": "Yo: cumples un reto tú" },
+    { "id": "r-04", "level": "mixto", "cat": "carta", "card": "4", "rank": 4, "text": "Suelo: el último en tocar el suelo bebe", "agua": "Suelo: el último en tocar el suelo bebe agua", "reto": "Suelo: el último en tocar el suelo cumple un reto" },
     { "id": "r-05", "level": "mixto", "cat": "carta", "card": "5", "rank": 5, "text": "Categoría: di una y cada uno añade una palabra" },
-    { "id": "r-06", "level": "mixto", "cat": "carta", "card": "6", "rank": 6, "text": "Compañero: bebes tú y la persona de tu derecha" },
-    { "id": "r-07", "level": "mixto", "cat": "carta", "card": "7", "rank": 7, "text": "Cielo: todos levantan la mano; el último bebe" },
-    { "id": "r-08", "level": "mixto", "cat": "carta", "card": "8", "rank": 8, "text": "Compañero de bebida: elige quién bebe contigo" },
-    { "id": "r-09", "level": "mixto", "cat": "carta", "card": "9", "rank": 9, "text": "Rima: di una palabra; quien no rime bebe" },
+    { "id": "r-06", "level": "mixto", "cat": "carta", "card": "6", "rank": 6, "text": "Compañero: bebes tú y la persona de tu derecha", "agua": "Compañero: bebéis agua tú y la persona de tu derecha", "reto": "Compañero: cumplís un reto tú y la persona de tu derecha" },
+    { "id": "r-07", "level": "mixto", "cat": "carta", "card": "7", "rank": 7, "text": "Cielo: todos levantan la mano; el último bebe", "agua": "Cielo: todos levantan la mano; el último bebe agua", "reto": "Cielo: todos levantan la mano; el último cumple un reto" },
+    { "id": "r-08", "level": "mixto", "cat": "carta", "card": "8", "rank": 8, "text": "Compañero de bebida: elige quién bebe contigo", "agua": "Compañero: elige quién bebe agua contigo", "reto": "Compañero: elige quién cumple los retos contigo" },
+    { "id": "r-09", "level": "mixto", "cat": "carta", "card": "9", "rank": 9, "text": "Rima: di una palabra; quien no rime bebe", "agua": "Rima: di una palabra; quien no rime bebe agua", "reto": "Rima: di una palabra; quien no rime cumple un reto" },
     { "id": "r-10", "level": "mixto", "cat": "carta", "card": "10", "rank": 10, "text": "Regla: inventa una norma que dure la partida" },
-    { "id": "r-11", "level": "mixto", "cat": "carta", "card": "J", "rank": 11, "text": "Gesto: inventa un gesto; quien no lo repita bebe" },
-    { "id": "r-12", "level": "mixto", "cat": "carta", "card": "Q", "rank": 12, "text": "Pregunta: quien responda a tu pregunta bebe" },
-    { "id": "r-13", "level": "mixto", "cat": "carta", "card": "K", "rank": 13, "text": "Rey: bebe el rey y todos brindan" }
+    { "id": "r-11", "level": "mixto", "cat": "carta", "card": "J", "rank": 11, "text": "Gesto: inventa un gesto; quien no lo repita bebe", "agua": "Gesto: inventa un gesto; quien no lo repita bebe agua", "reto": "Gesto: inventa un gesto; quien no lo repita cumple un reto" },
+    { "id": "r-12", "level": "mixto", "cat": "carta", "card": "Q", "rank": 12, "text": "Pregunta: quien responda a tu pregunta bebe", "agua": "Pregunta: quien responda a tu pregunta bebe agua", "reto": "Pregunta: quien responda a tu pregunta cumple un reto" },
+    { "id": "r-13", "level": "mixto", "cat": "carta", "card": "K", "rank": 13, "text": "Rey: bebe el rey y todos brindan", "agua": "Rey: el rey bebe agua y todos brindan", "reto": "Rey: el rey cumple un reto y todos aplauden" }
   ]
 }

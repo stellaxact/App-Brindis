@@ -228,7 +228,7 @@ Cada ítem debe incluir:
 - **Resumen:** estadísticas ligeras de la noche, sin contar tragos.
 - **Ajustes:** tema, tamaño de letra, sonido, vibración, castigo alternativo, frases propias, favoritas, copia de seguridad y privacidad.
 - **Copia de seguridad:** exportar e importar JSON.
-- **Premium:** placeholder informativo; la v1 es gratuita y sin anuncios.
+- **Desbloqueo:** 3 juegos gratis y 11 extra, con pago único o 2 anuncios por 2 horas.
 
 ---
 
@@ -355,7 +355,11 @@ Todo se construye y se lanza en una sola versión. Los tiempos son orientativos 
 | **Packs temáticos** | Compra por pack (cumpleaños, parejas, universidad). | Ingresos graduales. | Hay que producir contenido nuevo siempre. |
 | **Anuncios** | Descartados por ahora. | Ninguno por ahora. | Rompen el ritmo y complican la privacidad. |
 
-### 10.2 Recomendación
+### 10.2 Decisión (diciembre de 2026)
+
+3 juegos gratis (Impostor, Yo nunca y Rey de la barra) y 11 extra. Los extra se abren con un pago único (todos, para siempre) o viendo 2 anuncios (un juego, 2 horas). Nunca hay anuncios en mitad de una partida. Sustituye a la recomendación original, que se conserva debajo.
+
+### 10.3 Recomendación original
 
 - La versión 1 es totalmente gratuita y sin anuncios, para ganar usuarios y reseñas.
 - Más adelante, si decides monetizar, un premium de pago único que desbloquee packs extra y el nivel extremo.
@@ -390,7 +394,7 @@ Esta es la parte que más proyectos pasan por alto. Comprueba siempre las polít
 
 - **Edad mínima:** aviso y confirmación de mayoría de edad. No dirijas la app ni su marketing a menores.
 - **Protección de datos (RGPD si hay usuarios en la Unión Europea):** política de privacidad, base legal y derecho de borrado. Los nombres de los jugadores y las frases propias se guardan solo en el móvil y no se envían a ningún servidor; dilo claramente en la política de privacidad.
-- **Anuncios:** no hay anuncios ni rastreadores, así que no necesitas pedir consentimiento. Si algún día añades anuncios, tendrás que configurarlo.
+- **Anuncios:** los juegos extra usan anuncios de AdMob, así que hay que pedir consentimiento en la Unión Europea (la app ya lo solicita; falta crear el mensaje en AdMob).
 - **Marcas y propiedad intelectual:** no uses nombres, imágenes ni reglas con marca registrada de otros juegos. «Impostor» y «Yo nunca» son nombres genéricos, pero evita copiar arte o mecánicas con derechos de otros títulos.
 - **Responsabilidad:** términos de uso que aclaren que la app es entretenimiento y que cada persona decide cuánto bebe.
 - Consulta a un abogado antes del lanzamiento si planeas monetizar fuerte o vender en varios países.

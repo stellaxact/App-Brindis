@@ -56,7 +56,15 @@ for (const file of files) {
         problems.push(`${where}: Tabú necesita 5 palabras prohibidas`);
       }
     }
-    if (pack.game === 'preferirias' && item.text && !item.text.includes('|')) {
+    // sin alternativa, los modos agua y reto mandarían beber igualmente
+    if (['rey', 'patata', 'ruleta-jugadores', 'ruleta-trago'].includes(pack.game) && /trago|\bbeb|\bsorbo/i.test(item.text || '')) {
+      if (!item.reto) problems.push(`${where}: habla de beber y le falta la alternativa "reto"`);
+      if (!item.agua && !/agua/i.test(item.text)) problems.push(`${where}: habla de beber y le falta la alternativa "agua"`);
+    }
+    for (const alt of ['agua', 'reto']) {
+      if (item[alt] !== undefined && (typeof item[alt] !== 'string' || !item[alt] || item[alt].length > 140)) problems.push(`${where}: "${alt}" inválido`);
+    }
+    if (pack.game === 'preferirias' && item.text && !/^[^|]*[^|\s][^|]*\|[^|]*[^|\s][^|]*$/.test(item.text)) {
       problems.push(`${where}: Preferirías necesita dos opciones separadas por "|"`);
     }
     if (pack.game === 'rey' && typeof item.rank !== 'number') {

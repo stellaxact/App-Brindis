@@ -16,10 +16,10 @@
       const s = ui.render(
         ui.gameTop('La patata', { kicker: 'Ronda ' + round }) +
         '<div class="stage grow">' +
-          '<div class="bomb">🥔</div>' +
+          '<div class="prop">' + B.art('patata') + '</div>' +
           '<h2 class="display">La patata está caliente</h2>' +
           '<p class="hint">Pásala de mano en mano sin parar. Cuando explote, quien la tenga cumple el castigo.</p>' +
-          '<p class="note">Consejo: el móvil no avisa antes de explotar. Pásalo rápido.</p>' +
+          '<p class="note">El tictac se acelera, pero nadie sabe cuándo explota.</p>' +
         '</div>' +
         '<div class="actions">' +
           '<button class="btn btn-primary btn-wide" data-start>Empezar ronda</button>' +
@@ -31,61 +31,47 @@
     });
   }
 
-  function countdown(seconds) {
+  /* La mecha es secreta: solo se oye un tictac que se acelera. */
+  function burn(seconds) {
     return new Promise(function (resolve) {
-      let left = seconds;
-      let stopped = false;
-
       const s = ui.render(
         ui.gameTop('¡Pásala!', { kicker: 'La patata' }) +
-        '<div class="stage grow">' +
-          '<div class="bomb" id="bomb">🥔</div>' +
-          '<p class="timer" id="clock" style="font-size:2.4rem">' + left + 's</p>' +
-          '<p class="hint">Pásala antes de que explote.</p>' +
+        '<div class="stage grow stage-center">' +
+          '<div class="prop" id="potato">' + B.art('patata') + '</div>' +
+          '<h2 class="display" id="potato-text">Pásala ya</h2>' +
         '</div>'
       );
-
-      const clock = s.querySelector('#clock');
-      const bomb = s.querySelector('#bomb');
+      const potato = s.querySelector('#potato');
+      const STEP = 100;
+      let elapsed = 0;
+      let nextTick = 0;
 
       const id = setInterval(function () {
-        if (stopped) return;
-        if (clock.isConnected === false) {
-          stopped = true;
+        if (!potato.isConnected) { clearInterval(id); return; }
+        if (ui.paused()) return;
+        elapsed += STEP / 1000;
+        if (elapsed >= seconds) {
           clearInterval(id);
-          return;
-        }
-        left -= 1;
-        if (left <= 0) {
-          stopped = true;
-          clearInterval(id);
-          clock.textContent = '¡BOOM!';
-          bomb.classList.add('hot');
+          s.querySelector('#potato-text').textContent = '¡Bum!';
+          potato.classList.add('hot');
           ui.sfx('boom');
           ui.haptic('heavy');
           setTimeout(resolve, 850);
           return;
         }
-        clock.textContent = left + 's';
-        if (left <= 5) {
-          bomb.classList.add('hot');
-          clock.classList.add('warn');
+        if (elapsed >= nextTick) {
           ui.sfx('tick');
           ui.haptic('light');
+          nextTick = elapsed + Math.max(0.25, 1 - 0.75 * (elapsed / seconds));
         }
-      }, 1000);
-
-      // si el usuario sale de la pantalla no dejamos el intervalo vivo
-      window.addEventListener('popstate', function () { stopped = true; clearInterval(id); }, { once: true });
+      }, STEP);
     });
   }
 
   B.games.patata = {
     id: 'patata',
     name: 'La patata',
-    emoji: '🥔',
     tagline: 'Pásala antes de que explote',
-    accent: '#ff4f8b',
     min: 2,
     max: 20,
     levels: ['suave', 'picante', 'extremo'],
@@ -120,7 +106,7 @@
         if (ready === 'end') { host.finish(); return; }
 
         const seconds = ui.randInt(min, max);
-        await countdown(seconds);
+        await burn(seconds);
         if (!host.alive()) return;
 
         const picked = store.pick('patata', { level: host.level });
@@ -139,11 +125,10 @@
         host.save({ round: round, last: item.id });
 
         const res = await ui.card({
-          title: '¡BOOM!',
-          kicker: 'La patata · ronda ' + round,
+          title: '¡Bum!',
+          kicker: 'La patata, ronda ' + round,
           eyebrow: 'Quien tenga el móvil, cumple',
           text: item.text,
-          tone: 'pink',
           item: item,
           note: 'Sin excusas. Después, la patata vuelve a empezar.',
           action: 'Otra patata',

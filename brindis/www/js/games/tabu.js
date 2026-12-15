@@ -11,18 +11,18 @@
       let timer = null;
 
       const forbidden = (item.forbidden || []).map(function (w) {
-        return '<span class="chip" style="cursor:default;min-height:34px;font-size:.8rem">' + ui.esc(w) + '</span>';
+        return '<li>' + ui.esc(w) + '</li>';
       }).join('');
 
       const s = ui.render(
         ui.gameTop('Tabú', { kicker: 'Turno de ' + name }) +
         '<div class="stage grow">' +
           '<p class="eyebrow">Describe sin decir</p>' +
-          '<div class="reveal tone-pink" style="width:100%">' +
-            '<p class="reveal-big" style="font-size:clamp(2rem,10vw,3.2rem)">' + ui.esc(item.text) + '</p>' +
+          '<div class="reveal">' +
+            '<p class="reveal-big"' + ui.fit(item.text) + '>' + ui.esc(item.text) + '</p>' +
             (forbidden
-              ? '<p class="note" style="margin-top:12px;letter-spacing:.1em;text-transform:uppercase;font-size:.7rem">Prohibidas</p>' +
-                '<div class="chips" style="justify-content:center;margin-top:8px">' + forbidden + '</div>'
+              ? '<p class="eyebrow mt">No puedes decir</p>' +
+                '<ul class="forbidden">' + forbidden + '</ul>'
               : '<p class="note" style="margin-top:10px">Sin palabras prohibidas: improvisa.</p>') +
           '</div>' +
           '<p class="timer" id="clock">' + seconds + 's</p>' +
@@ -63,9 +63,7 @@
   B.games.tabu = {
     id: 'tabu',
     name: 'Tabú',
-    emoji: '🚫',
     tagline: 'Describe la palabra sin decir las prohibidas',
-    accent: '#ff4f8b',
     min: 2,
     max: 20,
     options: [
@@ -126,11 +124,11 @@
 
         const again = await ui.endRound({
           title: 'Resultado',
-          kicker: 'Tabú · ronda ' + round,
+          kicker: 'Tabú, ronda ' + round,
           headline: result.ok ? '¡La adivinaron!' : 'No la adivinaron',
           html:
             '<p class="hint" style="margin-top:6px">Palabra: <b>' + ui.esc(item.text) + '</b>' +
-            (item.forbidden && item.forbidden.length ? ' · Prohibidas: ' + ui.esc(item.forbidden.join(', ')) : '') + '</p>',
+            (item.forbidden && item.forbidden.length ? '<br>Prohibidas: ' + ui.esc(item.forbidden.join(', ')) : '') + '</p>',
           body: result.ok
             ? name + ' lo bordó y ' + reward + '.'
             : name + ' no lo consiguió: ' + B.drinkWord() + '.',

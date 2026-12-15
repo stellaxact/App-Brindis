@@ -8,9 +8,7 @@
   B.games.probable = {
     id: 'probable',
     name: '¿Quién es más probable?',
-    emoji: '🤔',
-    tagline: function () { return 'Voto secreto, el m?s votado ' + B.drinkWord(); },
-    accent: '#7b6bff',
+    tagline: function () { return 'Voto secreto, el más votado ' + B.drinkWord(); },
     min: 3,
     max: 12,
     options: [
@@ -87,7 +85,7 @@
 
         const again = await ui.endRound({
           title: 'Resultado',
-          kicker: '¿Quién es más probable? · ' + round,
+          kicker: '¿Quién es más probable? Ronda ' + round,
           headline: headline,
           html: '<p class="hint" style="margin-top:6px">' + ui.esc(item.text) + '</p>' + ui.tally(votes),
           body: body,

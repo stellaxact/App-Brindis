@@ -12,15 +12,14 @@
         '<div class="stage grow">' +
           '<p class="eyebrow">Confiesa o pasa</p>' +
           '<div class="reveal tone-pink">' +
-            '<p class="reveal-soft" style="margin:0;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase">' + ui.esc(name) + ', cuéntanos</p>' +
-            '<p class="reveal-text" style="margin-top:10px">' + ui.esc(item.text) + '</p>' +
+            '<p class="reveal-text">' + ui.esc(item.text) + '</p>' +
           '</div>' +
           '<p class="note">Nadie está obligado a contar nada. Si pasas, ' + B.drinkWord() + '.</p>' +
           ui.tools(item) +
         '</div>' +
         '<div class="actions">' +
           '<button class="btn btn-primary btn-wide" data-next>Confesado</button>' +
-          '<button class="btn btn-ghost btn-wide" data-pass>Paso · ' + ui.esc(B.drinkWord()) + '</button>' +
+          '<button class="btn btn-ghost btn-wide" data-pass>Paso: ' + ui.esc(B.drinkWord()) + '</button>' +
           '<button class="btn btn-ghost btn-wide" data-end>Terminar y ver resumen</button>' +
         '</div>'
       );
@@ -35,9 +34,7 @@
   B.games.confesionario = {
     id: 'confesionario',
     name: 'Confesionario',
-    emoji: '🕯️',
     tagline: 'Una verdad por turno, o un trago',
-    accent: '#c06bff',
     min: 2,
     max: 20,
     levels: ['suave', 'picante', 'extremo'],

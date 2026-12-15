@@ -10,10 +10,9 @@
       const s = ui.render(
         ui.gameTop('Rey de la barra', { kicker: 'Turno de ' + opts.name }) +
         '<div class="stage grow">' +
-          '<div class="reveal tone-amber" style="padding:22px 18px">' +
-            '<div class="big-number" style="font-size:clamp(3.4rem,22vw,6rem)">' + ui.esc(opts.card) + '</div>' +
-            '<p class="eyebrow" style="margin-top:10px">Carta ' + ui.esc(opts.card) + '</p>' +
-            '<p class="reveal-text" style="margin-top:12px">' + ui.esc(opts.text) + '</p>' +
+          '<div class="reveal">' +
+            '<div class="playing-card">' + ui.esc(opts.card) + '</div>' +
+            '<p class="reveal-text">' + ui.esc(opts.text) + '</p>' +
           '</div>' +
           '<p class="note">Quien saca la carta cumple la orden. Si hay duda, ' + B.drinkWord() + '.</p>' +
           ui.tools(opts.item) +
@@ -32,9 +31,7 @@
   B.games.rey = {
     id: 'rey',
     name: 'Rey de la barra',
-    emoji: '👑',
     tagline: 'Cada carta, una orden para quien la saca',
-    accent: '#ffb547',
     min: 2,
     max: 20,
     options: [

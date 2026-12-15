@@ -15,15 +15,15 @@
         ui.gameTop('Categorías', { kicker: 'Turno de ' + name }) +
         '<div class="stage grow">' +
           '<p class="eyebrow">Di ' + target + ' cosas de</p>' +
-          '<h2 class="pass-name" style="font-size:clamp(1.9rem,9vw,2.8rem)">' + ui.esc(category) + '</h2>' +
-          '<div class="big-number" id="count">' + count + '<span style="font-size:.4em;color:var(--muted)">/' + target + '</span></div>' +
+          '<h2 class="display">' + ui.esc(category) + '</h2>' +
+          '<div class="big-number" id="count">' + count + '<span class="of">/' + target + '</span></div>' +
           '<div class="progress" style="width:100%"><i id="bar" style="width:100%"></i></div>' +
           '<p class="timer" id="clock">' + seconds + 's</p>' +
           '<p class="note">Cada palabra válida, un toque. Sin repetir ni valer derivados.</p>' +
           ui.tools(item) +
         '</div>' +
         '<div class="actions">' +
-          '<button class="btn btn-primary btn-wide" data-valid>Válida ✓</button>' +
+          '<button class="btn btn-primary btn-wide" data-valid>Válida</button>' +
           '<button class="btn btn-ghost btn-wide" data-giveup>Me rindo</button>' +
         '</div>'
       );
@@ -41,7 +41,7 @@
       }
 
       function paint() {
-        countEl.innerHTML = count + '<span style="font-size:.4em;color:var(--muted)">/' + target + '</span>';
+        countEl.innerHTML = count + '<span class="of">/' + target + '</span>';
       }
 
       timer = ui.timer(clock, bar, seconds, {
@@ -72,9 +72,7 @@
   B.games.categorias = {
     id: 'categorias',
     name: 'Categorías',
-    emoji: '🗂️',
     tagline: 'Di las palabras antes de que acabe el tiempo',
-    accent: '#4fd6d6',
     min: 2,
     max: 20,
     options: [
@@ -124,6 +122,14 @@
         round += 1;
         host.save({ round: round, player: name });
 
+        await ui.pass(name, {
+          title: 'Categorías',
+          eyebrow: 'Turno de',
+          hint: 'Di ' + target + ' palabras en ' + seconds + ' segundos. El reloj empieza al pulsar.',
+          action: 'Ver categoría'
+        });
+        if (!host.alive()) return;
+
         const result = await challenge(name, item.text, target, seconds, item);
         if (!host.alive()) return;
 
@@ -135,8 +141,8 @@
 
         const again = await ui.endRound({
           title: 'Resultado',
-          kicker: 'Categorías · ronda ' + round,
-          headline: result.ok ? '¡Objetivo conseguido!' : 'Tiempo agotado',
+          kicker: 'Categorías, ronda ' + round,
+          headline: result.ok ? '¡Objetivo conseguido!' : result.reason === 'giveup' ? 'Se rindió' : 'Tiempo agotado',
           html: '<p class="hint" style="margin-top:6px">' + ui.esc(name) + ' dijo <b>' + result.count + '</b> de <b>' + target + '</b> palabras de «' + ui.esc(item.text) + '».</p>',
           body: result.ok
             ? name + ' gana y ' + reward + '.'

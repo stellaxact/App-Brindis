@@ -2,9 +2,9 @@
   "appId": "com.brindis.app",
   "appName": "Brindis",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto"
   },
   "ios": {
     "contentInset": "always",
@@ -14,5 +14,6 @@
     "KeepAwake": {},
     "Haptics": {},
     "App": {}
-  }
+  },
+  "backgroundColor": "#121214"
 }

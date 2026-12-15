@@ -1,6 +1,6 @@
 ﻿# Construye el APK de depuración de Brindis.
 # Uso: npm run android:apk
-# Requisitos: Node 18+, Android SDK y JDK 21 (Capacitor 7).
+# Requisitos: Node 22+, Android SDK y JDK 21 (Capacitor 7).
 # Si falta el JDK 21, lo descarga en .tools/ (solo la primera vez).
 
 $ErrorActionPreference = 'Stop'
