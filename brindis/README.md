@@ -133,6 +133,7 @@ Los pasos para publicar están en [docs/publicar.md](docs/publicar.md).
 - `content/es/` — contenido en JSON por juego.
 - `scripts/build-content.mjs` — valida y genera `www/data/content.js`.
 - `tests/` — pruebas automáticas (`npm test`).
+- `../.github/workflows/pruebas.yml` — GitHub ejecuta las pruebas en cada subida.
 - `scripts/check.mjs` — valida sintaxis JS y JSON.
 - `scripts/serve.mjs` — servidor local en el puerto 5173.
 - `scripts/build-android.ps1` — compila el APK de depuración (JDK 21 + Android SDK).
